@@ -3,121 +3,251 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Premium OTP Receiver Panel</title>
+    <title>Efty OTP Panel — Instant Live SMS & OTP Receiver</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #070b14;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.08) 0px, transparent 50%);
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* কাস্টম স্ক্রলবার */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+    </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-center p-4 font-sans">
+<body class="text-slate-100 min-h-screen flex flex-col justify-between p-4 md:p-6">
 
-    <div class="w-full max-w-xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-6 space-y-6">
+    <!-- Main Container -->
+    <div class="w-full max-w-5xl mx-auto space-y-6 my-auto">
         
-        <!-- Header -->
-        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-            <div>
-                <h1 class="text-xl font-bold text-emerald-400 flex items-center gap-2">
-                    <i class="fa-solid fa-bolt"></i> Instant OTP Panel
-                </h1>
-                <p class="text-xs text-slate-400 mt-0.5">সচল রেঞ্জ থেকে নম্বর নিন এবং লাইভ OTP রিসিভ করুন</p>
+        <!-- Top Navbar / Header -->
+        <header class="bg-slate-900/80 backdrop-blur-md border border-slate-800/80 rounded-2xl p-4 md:px-6 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl md:text-2xl font-bold tracking-tight text-white">
+                            Efty <span class="text-emerald-400">OTP Panel</span>
+                        </h1>
+                        <span class="text-[10px] uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-semibold">
+                            v2.0 Live
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">হোয়াটসঅ্যাপ, ইমো, ইনস্টাগ্রাম ও সকল সোশ্যাল মিডিয়ার লাইভ OTP রিসিভার</p>
+                </div>
             </div>
-            <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-full">
-                ● Auto Live
-            </span>
-        </div>
 
-        <!-- Auto Updating Active Ranges -->
-        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <span class="w-2 h-2 bg-amber-400 rounded-full animate-pulse"></span>
-                    সার্ভারে চলমান রেঞ্জসমূহ (Auto Refresh)
+            <div class="flex items-center gap-3">
+                <div class="hidden sm:flex flex-col text-right">
+                    <span class="text-[11px] text-slate-400">সার্ভার স্ট্যাটাস</span>
+                    <span id="rangeSyncStatus" class="text-xs font-medium text-emerald-400">কানেক্টিং...</span>
+                </div>
+                <span class="flex items-center gap-1.5 text-xs bg-slate-950 text-emerald-400 border border-slate-800 px-3.5 py-2 rounded-xl font-medium">
+                    <span class="w-2 h-2 bg-emerald-400 rounded-full animate-ping"></span>
+                    Auto Sync
                 </span>
-                <span id="rangeSyncStatus" class="text-[11px] text-slate-500">আপডেট হচ্ছে...</span>
             </div>
-            <div id="activeRangesList" class="flex flex-wrap gap-2 min-h-[32px] items-center">
-                <span class="text-xs text-slate-500">সক্রিয় রেঞ্জ লোড হচ্ছে...</span>
-            </div>
-        </div>
+        </header>
 
-        <!-- Step 1: Range Input -->
-        <div class="space-y-2">
-            <label class="block text-sm font-medium text-slate-300">নম্বর রেঞ্জ (ক্লিক করে সিলেক্ট করুন বা লিখুন)</label>
-            <div class="flex gap-2">
-                <input 
-                    type="text" 
-                    id="rangeInput" 
-                    placeholder="যেমন: 22501XXX" 
-                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 font-mono text-base"
-                >
-                <button 
-                    onclick="getNumber()" 
-                    id="getNumBtn"
-                    class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-6 py-3 rounded-xl transition flex items-center gap-2 whitespace-nowrap cursor-pointer"
-                >
-                    <i class="fa-solid fa-sim-card"></i> নম্বর নিন
-                </button>
-            </div>
-        </div>
-
-        <!-- Step 2: Generated Number Card -->
-        <div id="numberBox" class="hidden bg-slate-950 border border-emerald-500/40 rounded-xl p-4 space-y-3">
-            <div class="flex items-center justify-between text-xs text-slate-400">
-                <span id="numberMeta">Country • Operator</span>
-                <span class="text-emerald-400 font-medium">Ready for OTP</span>
-            </div>
+        <!-- Main Grid Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             
-            <div class="flex items-center justify-between bg-slate-900 p-3.5 rounded-xl border border-slate-800">
-                <span id="generatedNumber" class="text-2xl font-mono font-bold text-white tracking-wider">+000000000</span>
-                <button 
-                    onclick="copyText(currentNumber, 'নম্বর কপি হয়েছে!')" 
-                    class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-sm font-medium px-4 py-2 rounded-lg transition cursor-pointer"
-                >
-                    <i class="fa-regular fa-copy mr-1"></i> কপি
-                </button>
+            <!-- Left Column: Active Ranges & Number Generator (7 Cols) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Active Working Ranges Card -->
+                <section class="bg-slate-900/80 backdrop-blur-md border border-slate-800/80 rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-tower-broadcast text-amber-400"></i>
+                            <h2 class="text-sm font-bold text-slate-200">সচল রেঞ্জসমূহ (যেগুলোতে কাজ চলছে)</h2>
+                        </div>
+                        <span id="activeRangeCount" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-md font-mono">
+                            0 Active
+                        </span>
+                    </div>
+
+                    <!-- Service Filter Pills -->
+                    <div id="serviceFilters" class="flex flex-wrap gap-1.5">
+                        <button onclick="setServiceFilter('ALL')" data-filter="ALL" class="filter-btn active text-xs px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-semibold transition cursor-pointer">
+                            সব সার্ভিস
+                        </button>
+                        <button onclick="setServiceFilter('whatsapp')" data-filter="whatsapp" class="filter-btn text-xs px-3 py-1 rounded-lg bg-slate-950 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition cursor-pointer">
+                            <i class="fa-brands fa-whatsapp text-emerald-400 mr-1"></i>WhatsApp
+                        </button>
+                        <button onclick="setServiceFilter('imo')" data-filter="imo" class="filter-btn text-xs px-3 py-1 rounded-lg bg-slate-950 text-slate-300 border border-slate-800 hover:border-sky-500/50 transition cursor-pointer">
+                            <i class="fa-solid fa-video text-sky-400 mr-1"></i>IMO
+                        </button>
+                        <button onclick="setServiceFilter('instagram')" data-filter="instagram" class="filter-btn text-xs px-3 py-1 rounded-lg bg-slate-950 text-slate-300 border border-slate-800 hover:border-pink-500/50 transition cursor-pointer">
+                            <i class="fa-brands fa-instagram text-pink-400 mr-1"></i>Instagram
+                        </button>
+                        <button onclick="setServiceFilter('telegram')" data-filter="telegram" class="filter-btn text-xs px-3 py-1 rounded-lg bg-slate-950 text-slate-300 border border-slate-800 hover:border-blue-400/50 transition cursor-pointer">
+                            <i class="fa-brands fa-telegram text-blue-400 mr-1"></i>Telegram
+                        </button>
+                        <button onclick="setServiceFilter('facebook')" data-filter="facebook" class="filter-btn text-xs px-3 py-1 rounded-lg bg-slate-950 text-slate-300 border border-slate-800 hover:border-indigo-400/50 transition cursor-pointer">
+                            <i class="fa-brands fa-facebook text-indigo-400 mr-1"></i>Facebook
+                        </button>
+                    </div>
+
+                    <!-- Dynamic Ranges Grid -->
+                    <div id="activeRangesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[260px] overflow-y-auto pr-1">
+                        <div class="col-span-full py-6 text-center text-xs text-slate-500">
+                            <i class="fa-solid fa-circle-notch fa-spin text-emerald-400 text-base mb-1.5"></i>
+                            <p>সার্ভার থেকে সচল রেঞ্জ ও সার্ভিস লোড হচ্ছে...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Step 1 & 2: Number Generator Card -->
+                <section class="bg-slate-900/80 backdrop-blur-md border border-slate-800/80 rounded-2xl p-5 shadow-xl space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-200 mb-2">
+                            <i class="fa-solid fa-sim-card text-emerald-400 mr-1.5"></i>সিলেক্টেড রেঞ্জ থেকে নম্বর নিন
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <div class="relative flex-1">
+                                <input 
+                                    type="text" 
+                                    id="rangeInput" 
+                                    placeholder="উপরের তালিকা থেকে রেঞ্জ ক্লিক করুন বা লিখুন (যেমন: 22501XXX)" 
+                                    class="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 font-mono text-sm transition"
+                                >
+                            </div>
+                            <button 
+                                onclick="getNumber()" 
+                                id="getNumBtn"
+                                class="bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-bold px-6 py-3 rounded-xl transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer shadow-lg shadow-emerald-500/20"
+                            >
+                                <i class="fa-solid fa-bolt"></i> নম্বর জেনারেট করুন
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Generated Number Display -->
+                    <div id="numberBox" class="hidden bg-gradient-to-r from-slate-950 to-slate-900 border border-emerald-500/40 rounded-xl p-4 space-y-3 transition-all">
+                        <div class="flex items-center justify-between text-xs">
+                            <span id="numberMeta" class="text-slate-300 font-medium flex items-center gap-1.5">
+                                <i class="fa-solid fa-globe text-emerald-400"></i> Country • Operator
+                            </span>
+                            <span class="bg-emerald-500/15 text-emerald-400 px-2.5 py-0.5 rounded-full font-semibold">
+                                ● OTP-এর জন্য প্রস্তুত
+                            </span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between bg-slate-950/90 p-3.5 rounded-xl border border-slate-800">
+                            <span id="generatedNumber" class="text-xl sm:text-2xl font-mono font-bold text-white tracking-wider select-all">+000000000</span>
+                            <button 
+                                onclick="copyText(currentNumber, 'নম্বর কপি হয়েছে!')" 
+                                class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold px-4 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5"
+                            >
+                                <i class="fa-regular fa-copy"></i> কপি নম্বর
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Personal Number Live OTP Inbox -->
+                    <div id="otpSection" class="hidden space-y-3 pt-2 border-t border-slate-800/80">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-emerald-400 rounded-full animate-ping"></span>
+                                আপনার নম্বরের OTP ইনবক্স
+                            </h3>
+                            <button onclick="checkOTP()" class="text-xs text-slate-400 hover:text-emerald-400 transition cursor-pointer flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-right"></i> রিফ্রেশ
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 min-h-[120px] max-h-[260px] overflow-y-auto">
+                            <div id="otpStatus" class="h-24 flex flex-col items-center justify-center text-center text-xs text-slate-400 space-y-1">
+                                <i class="fa-solid fa-spinner fa-spin text-emerald-400 text-lg mb-1"></i>
+                                <p class="font-medium text-slate-300">আপনার নম্বরে কোড আসার অপেক্ষা করা হচ্ছে...</p>
+                                <p class="text-[11px] text-slate-500">কোড আসা মাত্রই এখানে অটোমেটিক চলে আসবে</p>
+                            </div>
+                            <div id="myOtpList" class="space-y-2.5"></div>
+                        </div>
+                    </div>
+                </section>
             </div>
+
+            <!-- Right Column: Live Global OTP Feed (Which Range & Social Media is getting OTP right now) (5 Cols) -->
+            <div class="lg:col-span-5">
+                <section class="bg-slate-900/80 backdrop-blur-md border border-slate-800/80 rounded-2xl p-5 shadow-xl h-full flex flex-col">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+                        <div>
+                            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 bg-rose-500 rounded-full animate-pulse"></span>
+                                লাইভ OTP ফিড (সব রেঞ্জ ও সোশ্যাল মিডিয়া)
+                            </h2>
+                            <p class="text-[11px] text-slate-400 mt-0.5">কোন রেঞ্জ থেকে কোন অ্যাপে এখন কোড আসছে দেখুন</p>
+                        </div>
+                        <span class="text-[11px] font-mono bg-slate-950 border border-slate-800 text-emerald-400 px-2.5 py-1 rounded-lg">
+                            LIVE
+                        </span>
+                    </div>
+
+                    <!-- Live Feed List -->
+                    <div id="globalLiveFeed" class="flex-1 space-y-2.5 overflow-y-auto max-h-[540px] pr-1">
+                        <div class="h-40 flex flex-col items-center justify-center text-center text-xs text-slate-500">
+                            <i class="fa-solid fa-satellite-dish fa-bounce text-emerald-500 text-lg mb-2"></i>
+                            <p>লাইভ সার্ভার ডাটা স্ক্যান হচ্ছে...</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
         </div>
-
-        <!-- Step 3: Live OTP Inbox -->
-        <div id="otpSection" class="hidden space-y-3">
-            <div class="flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-slate-300 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-ping"></span>
-                    লাইভ OTP ইনবক্স
-                </h2>
-                <div class="flex items-center gap-3">
-                    <label class="text-xs text-slate-400 flex items-center gap-1 cursor-pointer">
-                        <input type="checkbox" id="showAllSms" onchange="checkOTP()" class="accent-emerald-500">
-                        সব নম্বরের SMS দেখান
-                    </label>
-                    <button onclick="checkOTP()" class="text-xs text-emerald-400 hover:underline cursor-pointer">
-                        <i class="fa-solid fa-rotate-right"></i> রিফ্রেশ
-                    </button>
-                </div>
-            </div>
-
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 min-h-[140px] max-h-[300px] overflow-y-auto">
-                <div id="otpStatus" class="h-28 flex flex-col items-center justify-center text-center text-sm text-slate-500 space-y-1">
-                    <i class="fa-solid fa-spinner fa-spin text-emerald-500 text-lg mb-1"></i>
-                    <p>এই নম্বরে OTP আসার অপেক্ষা করা হচ্ছে...</p>
-                    <p class="text-xs text-slate-600">প্রতি ৩ সেকেন্ড পরপর অটোমেটিক চেক হচ্ছে</p>
-                </div>
-                <div id="otpList" class="space-y-2.5"></div>
-            </div>
-        </div>
-
-        <!-- Toast / Alert -->
-        <div id="toastBox" class="hidden fixed bottom-5 right-5 bg-slate-800 border border-emerald-500/50 text-white text-sm px-4 py-3 rounded-xl shadow-lg z-50"></div>
     </div>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-5xl mx-auto mt-8 pt-4 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+        <p>© 2026 <span class="text-slate-300 font-semibold">Efty OTP Panel</span>. All rights reserved.</p>
+        <p class="flex items-center gap-1.5 bg-slate-900/90 border border-slate-800 px-3.5 py-1.5 rounded-full text-slate-300">
+            <span>Developed by</span>
+            <span class="text-emerald-400 font-bold tracking-wide">Efty</span>
+            <i class="fa-solid fa-code text-emerald-500 text-[10px]"></i>
+        </p>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="hidden fixed bottom-5 right-5 text-sm px-4 py-3 rounded-xl shadow-2xl z-50 transition-all"></div>
 
     <script>
         let currentNumber = "";
+        let activeFilter = "ALL";
+        let cachedRanges = [];
         let pollInterval = null;
         let rangeInterval = null;
 
         function showToast(msg, isError = false) {
             const toast = document.getElementById("toastBox");
-            toast.textContent = msg;
-            toast.className = `fixed bottom-5 right-5 text-sm px-4 py-3 rounded-xl shadow-lg z-50 border ${
-                isError ? "bg-rose-950 border-rose-500 text-rose-200" : "bg-slate-800 border-emerald-500 text-emerald-300"
+            toast.innerHTML = `<div class="flex items-center gap-2">
+                <i class="fa-solid ${isError ? 'fa-circle-exclamation text-rose-400' : 'fa-circle-check text-emerald-400'}"></i>
+                <span>${msg}</span>
+            </div>`;
+            toast.className = `fixed bottom-5 right-5 text-sm px-4 py-3 rounded-xl shadow-2xl z-50 border backdrop-blur-md ${
+                isError ? "bg-rose-950/90 border-rose-500/50 text-rose-200" : "bg-slate-900/95 border-emerald-500/50 text-emerald-300"
             }`;
             toast.classList.remove("hidden");
             setTimeout(() => toast.classList.add("hidden"), 3500);
@@ -129,18 +259,105 @@
             showToast(successMsg);
         }
 
-        // ১. সার্ভারের সব সচল রেঞ্জ অটোমেটিক লোড ও আপডেট করা (liveaccess)
-        async function fetchActiveRanges() {
+        // সোশ্যাল মিডিয়া অনুযায়ী ব্যাজ ও আইকন তৈরি
+        function getServiceBadge(senderName) {
+            const s = (senderName || "SMS").toLowerCase();
+            if (s.includes("whatsapp") || s.includes("wa")) {
+                return `<span class="inline-flex items-center gap-1 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-semibold px-2 py-0.5 rounded-md"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span>`;
+            }
+            if (s.includes("imo")) {
+                return `<span class="inline-flex items-center gap-1 bg-sky-500/15 text-sky-400 border border-sky-500/30 text-[11px] font-semibold px-2 py-0.5 rounded-md"><i class="fa-solid fa-video"></i> IMO</span>`;
+            }
+            if (s.includes("insta")) {
+                return `<span class="inline-flex items-center gap-1 bg-pink-500/15 text-pink-400 border border-pink-500/30 text-[11px] font-semibold px-2 py-0.5 rounded-md"><i class="fa-brands fa-instagram"></i> Instagram</span>`;
+            }
+            if (s.includes("tele") || s.includes("tg")) {
+                return `<span class="inline-flex items-center gap-1 bg-blue-500/15 text-blue-400 border border-blue-500/30 text-[11px] font-semibold px-2 py-0.5 rounded-md"><i class="fa-brands fa-telegram"></i> Telegram</span>`;
+            }
+            if (s.includes("face") || s.includes("fb")) {
+                return `<span class="inline-flex items-center gap-1 bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 text-[11px] font-semibold px-2 py-0.5 rounded-md"><i class="fa-brands fa-facebook"></i> Facebook</span>`;
+            }
+            if (s.includes("google") || s.includes("gmail")) {
+                return `<span class="inline-flex items-center gap-1 bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[11px] font-semibold px-2 py-0.5 rounded-md"><i class="fa-brands fa-google"></i> Google</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-semibold px-2 py-0.5 rounded-md"><i class="fa-solid fa-message"></i> ${senderName || "SMS"}</span>`;
+        }
+
+        // সার্ভিস ফিল্টার বাটন হ্যান্ডলার
+        function setServiceFilter(filter) {
+            activeFilter = filter;
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = "filter-btn active text-xs px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold transition cursor-pointer";
+                } else {
+                    btn.className = "filter-btn text-xs px-3 py-1 rounded-lg bg-slate-950 text-slate-300 border border-slate-800 hover:border-slate-600 transition cursor-pointer";
+                }
+            });
+            renderRanges();
+        }
+
+        // সচল রেঞ্জগুলো স্ক্রিনে রেন্ডার করা
+        function renderRanges() {
             const container = document.getElementById("activeRangesList");
+            const countBadge = document.getElementById("activeRangeCount");
+            const rangeInput = document.getElementById("rangeInput");
+            const currentSelectedRange = rangeInput.value.trim();
+
+            const filtered = cachedRanges.filter(item => {
+                if (activeFilter === "ALL") return true;
+                return item.senders.some(s => s.toLowerCase().includes(activeFilter));
+            });
+
+            countBadge.textContent = `${filtered.length} Active`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-500">এই ক্যাটাগরিতে বর্তমানে কোনো সচল রেঞ্জ নেই</div>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            filtered.forEach(item => {
+                const isSelected = currentSelectedRange === item.range;
+                const card = document.createElement("div");
+                card.className = `p-3 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-2 ${
+                    isSelected
+                        ? "bg-emerald-500/15 border-emerald-500 shadow-md shadow-emerald-500/10"
+                        : "bg-slate-950/90 hover:bg-slate-800/70 border-slate-800"
+                }`;
+                card.onclick = () => {
+                    rangeInput.value = item.range;
+                    renderRanges();
+                    showToast(`রেঞ্জ সিলেক্ট করা হয়েছে: ${item.range}`);
+                };
+
+                const badgesHtml = item.senders.length > 0
+                    ? item.senders.map(s => getServiceBadge(s)).join(" ")
+                    : `<span class="text-[11px] text-slate-500">All Services</span>`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-sm font-bold ${isSelected ? 'text-emerald-400' : 'text-white'}">${item.range}</span>
+                        <span class="text-[10px] ${isSelected ? 'text-emerald-400 font-bold' : 'text-slate-500'}">
+                            ${isSelected ? '✓ সিলেক্টেড' : 'ক্লিক করুন'}
+                        </span>
+                    </div>
+                    <div class="flex flex-wrap gap-1">
+                        ${badgesHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ১. সার্ভারের সব সচল রেঞ্জ অটোমেটিক লোড করা (liveaccess)
+        async function fetchActiveRanges() {
             const syncStatus = document.getElementById("rangeSyncStatus");
 
             try {
-                // কোনো sender ফিল্টার ছাড়া কল করে সার্ভারের সব সচল রেঞ্জ আনা হচ্ছে
                 const res = await fetch(`/api/proxy?endpoint=liveaccess`);
                 const json = await res.json();
 
-                if (json.meta && json.meta.code === 0 && json.data && Array.isArray(json.data.rows) && json.data.rows.length > 0) {
-                    // ডুপ্লিকেট রেঞ্জ বাদ দিয়ে ইউনিক রেঞ্জগুলোর তালিকা তৈরি
+                if (json.meta && json.meta.code === 0 && json.data && Array.isArray(json.data.rows)) {
                     const rangeMap = new Map();
 
                     json.data.rows.forEach(row => {
@@ -156,46 +373,24 @@
                         }
                     });
 
+                    cachedRanges = Array.from(rangeMap.entries()).map(([range, senders]) => ({
+                        range,
+                        senders
+                    }));
+
                     const rangeInput = document.getElementById("rangeInput");
-                    const currentSelectedRange = rangeInput.value.trim();
-
-                    container.innerHTML = "";
-                    rangeMap.forEach((senders, rng) => {
-                        const isSelected = currentSelectedRange === rng;
-                        const btn = document.createElement("button");
-                        btn.className = `text-xs font-mono px-3 py-1.5 rounded-lg border transition cursor-pointer ${
-                            isSelected
-                                ? "bg-emerald-500 text-slate-950 border-emerald-400 font-bold"
-                                : "bg-slate-900 hover:bg-emerald-500/20 text-emerald-300 border-slate-700"
-                        }`;
-                        const senderTag = senders.length > 0 ? ` • ${senders.slice(0, 2).join(", ")}` : "";
-                        btn.textContent = `${rng}${senderTag}`;
-                        btn.onclick = () => {
-                            rangeInput.value = rng;
-                            fetchActiveRanges(); // সিলেক্ট করা রেঞ্জ হাইলাইট করতে
-                            showToast(`রেঞ্জ সিলেক্ট হয়েছে: ${rng}`);
-                        };
-                        container.appendChild(btn);
-                    });
-
-                    // ইনপুট বক্স একদম খালি থাকলে প্রথম সচল রেঞ্জটি অটো বসিয়ে দেবে
-                    if (!currentSelectedRange && rangeMap.size > 0) {
-                        const firstRange = rangeMap.keys().next().value;
-                        rangeInput.value = firstRange;
-                        fetchActiveRanges();
+                    if (!rangeInput.value.trim() && cachedRanges.length > 0) {
+                        rangeInput.value = cachedRanges[0].range;
                     }
 
+                    renderRanges();
                     const now = new Date();
                     syncStatus.textContent = `আপডেট: ${now.toLocaleTimeString("bn-BD")}`;
                 } else {
-                    container.innerHTML = `<span class="text-xs text-slate-500">এই মুহূর্তে কোনো সচল রেঞ্জ নেই</span>`;
                     syncStatus.textContent = "কোনো রেঞ্জ নেই";
                 }
             } catch (e) {
-                syncStatus.textContent = "সিঙ্ক ব্যর্থ";
-                if (!container.children.length || container.textContent.includes("লোড হচ্ছে")) {
-                    container.innerHTML = `<span class="text-xs text-rose-400">সার্ভার থেকে রেঞ্জ আনা যাচ্ছে না</span>`;
-                }
+                syncStatus.textContent = "সিঙ্ক এরর";
             }
         }
 
@@ -209,7 +404,7 @@
 
             const btn = document.getElementById("getNumBtn");
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> হচ্ছে...';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> নম্বর আনা হচ্ছে...';
 
             try {
                 const res = await fetch(`/api/proxy?endpoint=getnum&range=${encodeURIComponent(range)}`);
@@ -220,85 +415,127 @@
                     currentNumber = info.number;
 
                     document.getElementById("generatedNumber").textContent = currentNumber;
-                    document.getElementById("numberMeta").textContent = `${info.country || "Unknown"} • ${info.operator || "Operator"}`;
+                    document.getElementById("numberMeta").innerHTML = `<i class="fa-solid fa-globe text-emerald-400"></i> ${info.country || "International"} • ${info.operator || "Carrier"}`;
                     
                     document.getElementById("numberBox").classList.remove("hidden");
                     document.getElementById("otpSection").classList.remove("hidden");
-                    document.getElementById("otpList").innerHTML = "";
+                    document.getElementById("myOtpList").innerHTML = "";
                     document.getElementById("otpStatus").classList.remove("hidden");
 
-                    showToast("নতুন নম্বর পাওয়া গেছে!");
-
-                    if (pollInterval) clearInterval(pollInterval);
+                    showToast("নতুন নম্বর তৈরি হয়েছে! এখন OTP পাঠান।");
                     checkOTP();
-                    pollInterval = setInterval(checkOTP, 3000);
                 } else {
-                    const errMsg = (json.meta && json.meta.error) || json.message || "এই রেঞ্জে বর্তমানে নম্বর নেই";
+                    const errMsg = (json.meta && json.meta.error) || json.message || "এই রেঞ্জে বর্তমানে নম্বর খালি নেই";
                     showToast(errMsg, true);
                 }
             } catch (err) {
                 showToast("সার্ভার এরর: " + err.message, true);
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-sim-card"></i> নম্বর নিন';
+                btn.innerHTML = '<i class="fa-solid fa-bolt"></i> নম্বর জেনারেট করুন';
             }
         }
 
-        // ৩. লাইভ OTP চেক করা (getupdate)
+        // নম্বর থেকে সম্ভাব্য রেঞ্জ বের করার হেল্পার
+        function detectRangeFromNumber(num) {
+            const clean = (num || "").replace(/\+/g, "").trim();
+            if (!clean) return "Unknown";
+            // ক্যাশড রেঞ্জের সাথে ম্যাচ করার চেষ্টা
+            for (const item of cachedRanges) {
+                const prefix = item.range.replace(/X/gi, "");
+                if (prefix && clean.startsWith(prefix)) {
+                    return item.range;
+                }
+            }
+            return clean.slice(0, 6) + "XXX";
+        }
+
+        // ৩. লাইভ OTP চেক করা (নিজের নম্বর + গ্লোবাল লাইভ ফিড)
         async function checkOTP() {
             try {
                 const res = await fetch(`/api/proxy?endpoint=getupdate`);
                 const json = await res.json();
 
                 if (json.meta && json.meta.code === 0 && json.data && Array.isArray(json.data.rows)) {
-                    const showAll = document.getElementById("showAllSms").checked;
-                    const cleanTarget = currentNumber.replace(/\+/g, "").trim();
+                    const allRows = json.data.rows;
 
-                    const filteredRows = json.data.rows.filter(row => {
-                        if (showAll) return true;
-                        const cleanRowNum = (row.number || "").replace(/\+/g, "").trim();
-                        return cleanRowNum === cleanTarget;
-                    });
+                    // ক) ডানপাশের গ্লোবাল লাইভ ফিড আপডেট (কোন রেঞ্জে কোন সোশ্যাল মিডিয়ার কোড আসছে)
+                    const globalFeed = document.getElementById("globalLiveFeed");
+                    if (allRows.length > 0) {
+                        globalFeed.innerHTML = "";
+                        allRows.slice(0, 20).forEach(item => {
+                            const detectedRange = item.range || detectRangeFromNumber(item.number);
+                            const maskedNum = item.number ? item.number.replace(/(\d{4})\d+(\d{3})/, "$1****$2") : "Unknown";
+                            const codeMatch = (item.message || "").match(/\b\d{4,8}\b/);
+                            const codeBadge = codeMatch ? `<span class="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">OTP: ${codeMatch[0]}</span>` : "";
 
-                    const otpList = document.getElementById("otpList");
-                    const otpStatus = document.getElementById("otpStatus");
-
-                    if (filteredRows.length > 0) {
-                        otpStatus.classList.add("hidden");
-                        otpList.innerHTML = "";
-
-                        filteredRows.forEach(item => {
-                            const codeMatch = item.message.match(/\b\d{4,8}\b/);
-                            const otpCode = codeMatch ? codeMatch[0] : "";
-
-                            const card = document.createElement("div");
-                            card.className = "bg-slate-900 border border-emerald-500/30 p-3.5 rounded-xl space-y-2";
-                            card.innerHTML = `
-                                <div class="flex items-center justify-between text-xs">
-                                    <span class="bg-emerald-500/20 text-emerald-400 font-bold px-2 py-0.5 rounded">
-                                        ${item.sender || "SMS"}
-                                    </span>
-                                    <span class="text-slate-400 font-mono">${item.number}</span>
+                            const feedCard = document.createElement("div");
+                            feedCard.className = "bg-slate-950/90 border border-slate-800/90 hover:border-slate-700 p-3 rounded-xl space-y-2 transition";
+                            feedCard.innerHTML = `
+                                <div class="flex items-center justify-between gap-2">
+                                    ${getServiceBadge(item.sender)}
+                                    <button onclick="selectRangeFromFeed('${detectedRange}')" title="এই রেঞ্জটি সিলেক্ট করুন" class="text-[11px] font-mono bg-slate-900 hover:bg-emerald-500/20 text-amber-300 border border-slate-700 px-2 py-0.5 rounded cursor-pointer transition">
+                                        Range: ${detectedRange} <i class="fa-solid fa-arrow-up-right-from-square text-[9px] ml-0.5"></i>
+                                    </button>
                                 </div>
-                                <p class="text-sm text-slate-200 break-words leading-relaxed">${item.message}</p>
-                                <div class="flex items-center justify-between pt-1">
-                                    <span class="text-[11px] text-slate-500">${item.country || ""} • ${item.operator || ""}</span>
-                                    ${otpCode ? `
-                                        <button onclick="copyText('${otpCode}', 'OTP কোড কপি হয়েছে: ${otpCode}')" class="text-xs bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-3 py-1 rounded-lg transition cursor-pointer">
-                                            কোড কপি (${otpCode})
-                                        </button>
-                                    ` : `
-                                        <button onclick="copyText('${item.message.replace(/'/g, "\\'")}', 'মেসেজ কপি হয়েছে')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded-lg transition cursor-pointer">
-                                            মেসেজ কপি
-                                        </button>
-                                    `}
+                                <p class="text-xs text-slate-300 line-clamp-2 leading-relaxed">${item.message}</p>
+                                <div class="flex items-center justify-between pt-1 text-[11px] text-slate-500">
+                                    <span class="font-mono">${maskedNum} (${item.country || "Global"})</span>
+                                    ${codeBadge}
                                 </div>
                             `;
-                            otpList.appendChild(card);
+                            globalFeed.appendChild(feedCard);
                         });
                     } else {
-                        otpList.innerHTML = "";
-                        otpStatus.classList.remove("hidden");
+                        globalFeed.innerHTML = `<div class="h-40 flex items-center justify-center text-xs text-slate-500">এই মুহূর্তে কোনো নতুন মেসেজ নেই</div>`;
+                    }
+
+                    // খ) ইউজারের জেনারেট করা নির্দিষ্ট নম্বরের OTP চেক
+                    if (currentNumber) {
+                        const cleanTarget = currentNumber.replace(/\+/g, "").trim();
+                        const myRows = allRows.filter(row => {
+                            const cleanRowNum = (row.number || "").replace(/\+/g, "").trim();
+                            return cleanRowNum === cleanTarget;
+                        });
+
+                        const myOtpList = document.getElementById("myOtpList");
+                        const otpStatus = document.getElementById("otpStatus");
+
+                        if (myRows.length > 0) {
+                            otpStatus.classList.add("hidden");
+                            myOtpList.innerHTML = "";
+
+                            myRows.forEach(item => {
+                                const codeMatch = (item.message || "").match(/\b\d{4,8}\b/);
+                                const otpCode = codeMatch ? codeMatch[0] : "";
+
+                                const card = document.createElement("div");
+                                card.className = "bg-slate-900 border border-emerald-500/40 p-3.5 rounded-xl space-y-2 shadow-lg";
+                                card.innerHTML = `
+                                    <div class="flex items-center justify-between">
+                                        ${getServiceBadge(item.sender)}
+                                        <span class="text-xs text-slate-400 font-mono">${item.number}</span>
+                                    </div>
+                                    <p class="text-sm text-white break-words leading-relaxed">${item.message}</p>
+                                    <div class="flex items-center justify-between pt-1">
+                                        <span class="text-[11px] text-slate-400">${item.country || ""} • ${item.operator || ""}</span>
+                                        ${otpCode ? `
+                                            <button onclick="copyText('${otpCode}', 'OTP কোড কপি হয়েছে: ${otpCode}')" class="text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3.5 py-1.5 rounded-lg transition cursor-pointer">
+                                                <i class="fa-regular fa-copy mr-1"></i> কোড কপি (${otpCode})
+                                            </button>
+                                        ` : `
+                                            <button onclick="copyText('${(item.message || "").replace(/'/g, "\\'")}', 'মেসেজ কপি হয়েছে')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                                                মেসেজ কপি
+                                            </button>
+                                        `}
+                                    </div>
+                                `;
+                                myOtpList.appendChild(card);
+                            });
+                        } else {
+                            myOtpList.innerHTML = "";
+                            otpStatus.classList.remove("hidden");
+                        }
                     }
                 }
             } catch (err) {
@@ -306,10 +543,20 @@
             }
         }
 
-        // পেজ লোড হলে অটোমেটিক চলমান রেঞ্জ লোড হবে এবং প্রতি ১০ সেকেন্ডে আপডেট হবে
+        // লাইভ ফিডের রেঞ্জে ক্লিক করলে সরাসরি ইনপুট বক্সে সেট হবে
+        function selectRangeFromFeed(rng) {
+            if (!rng || rng === "Unknown") return;
+            document.getElementById("rangeInput").value = rng;
+            renderRanges();
+            showToast(`লাইভ ফিড থেকে রেঞ্জ সিলেক্ট হয়েছে: ${rng}`);
+        }
+
+        // পেজ লোড হলে অটোমেটিক চলমান রেঞ্জ ও লাইভ OTP ফিড চালু হবে
         window.onload = () => {
             fetchActiveRanges();
+            checkOTP();
             rangeInterval = setInterval(fetchActiveRanges, 10000);
+            pollInterval = setInterval(checkOTP, 3000);
         };
     </script>
 </body>
